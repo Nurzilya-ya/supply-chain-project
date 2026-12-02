@@ -74,10 +74,24 @@
                     </div>
                     
                     <!-- Форма отклонения -->
-                    <div class="col-md-4 text-end">
+                    <div class="col-md-4">
                         <form method="post" action="{% url 'request_reject' request_obj.pk %}">
                             {% csrf_token %}
-                            <button type="submit" class="btn btn-outline-danger w-100">Отклонить заявку</button>
+
+                            <label class="form-label fw-bold text-danger">
+                                Причина отклонения:
+                            </label>
+
+                            <textarea
+                                name="rejection_reason"
+                                class="form-control mb-2"
+                                rows="3"
+                                placeholder="Укажите причину отклонения заявки..."
+                                required></textarea>
+
+                            <button type="submit" class="btn btn-outline-danger w-100">
+                                Отклонить заявку
+                            </button>
                         </form>
                     </div>
                 </div>

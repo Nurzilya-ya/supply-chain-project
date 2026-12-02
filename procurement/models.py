@@ -18,7 +18,6 @@ class MaterialRequest(models.Model):
         ('submitted', 'На рассмотрении'),
         ('approved', 'Согласована'),
         ('rejected', 'Отклонена'),
-        ('need_clarification', 'На уточнении'),
         ('fulfilled', 'Выполнена'),
     ]
 
@@ -77,7 +76,10 @@ class MaterialRequest(models.Model):
         auto_now=True,
         verbose_name='Дата обновления',
     )
-
+    rejection_reason = models.TextField(
+        blank=True,
+        verbose_name='Причина отклонения'
+    )
     class Meta:
         verbose_name = 'Заявка на материалы'
         verbose_name_plural = 'Заявки на материалы'

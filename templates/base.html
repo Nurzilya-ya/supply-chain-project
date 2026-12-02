@@ -12,7 +12,14 @@
     </style>
 </head>
 <body>
-
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
     <!-- Навигационная панель -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4">
         <div class="container">
@@ -59,14 +66,13 @@
                             {% endif %}
                         {% endfor %}
 
-                        <!-- Если это админ, ему доступно всё -->
+                        <!-- Если это админ -->
                         {% if user.is_superuser %}
-                            <li class="nav-item"><a class="nav-link text-warning" href="{% url 'supply_requests' %}">Снабжение</a></li>
-                            <li class="nav-item"><a class="nav-link" href="{% url 'procurement_orders' %}">Закупки</a></li>
+
                             <li class="nav-item"><a class="nav-link text-info" href="{% url 'warehouse_stocks' %}">Склад</a></li>
-                            <li class="nav-item"><a class="nav-link text-warning" href="{% url 'orders_to_receive' %}">Поставки</a></li>
+
                             <li class="nav-item"><a class="nav-link text-success" href="{% url 'analytics_dashboard' %}">Аналитика</a></li>
-                            <li class="nav-item"><a class="nav-link text-success" href="{% url 'requests_to_issue' %}">Выдача</a></li>
+
                             <li class="nav-item"><a class="nav-link text-success" href="{% url 'all_requests' %}">Все заявки</a></li>
                         {% endif %}
                     {% endif %}

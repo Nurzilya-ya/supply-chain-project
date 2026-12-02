@@ -83,6 +83,68 @@ class MaterialRequestCreateView(LoginRequiredMixin, CreateView):
             self.get_context_data(form=form, formset=formset)
         )
 
+class MaterialRequestUpdateView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
+    model = MaterialRequest
+    form_class = MaterialRequestForm
+    template_name = 'procurement/request_form.html'
+    context_object_name = 'request_obj'
+    success_url = reverse_lazy('my_requests')
+
+    def get_queryset(self):
+        # Сотрудник может редактировать только свои черновики
+        return MaterialRequest.objects.filter(
+            created_by=self.request.user,
+            status='draft'
+        )
+
+    def test_func(self):
+        return self.get_object().created_by == self.request.user
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        if self.request.POST:
+            context['formset'] = RequestItemFormSet(
+                self.request.POST,
+                instance=self.object
+            )
+        else:
+            context['formset'] = RequestItemFormSet(
+                instance=self.object
+            )
+
+        return context
+
+    def post(self, request, *args, **kwargs):
+        self.object = self.get_object()
+        form = self.get_form()
+        formset = RequestItemFormSet(
+            request.POST,
+            instance=self.object
+        )
+
+        if form.is_valid() and formset.is_valid():
+            return self.form_valid(form, formset)
+
+        return self.form_invalid(form, formset)
+
+    def form_valid(self, form, formset):
+        self.object = form.save()
+
+        formset.instance = self.object
+        formset.save()
+
+        messages.success(
+            self.request,
+            'Черновик заявки успешно обновлён.'
+        )
+
+        return redirect('request_detail', pk=self.object.pk)
+
+    def form_invalid(self, form, formset):
+        return self.render_to_response(
+            self.get_context_data(form=form, formset=formset)
+        )
 
 class MaterialRequestDetailView(LoginRequiredMixin, UserPassesTestMixin, DetailView):
     model = MaterialRequest
@@ -113,6 +175,12 @@ class SubmitRequestView(LoginRequiredMixin, View):
         req = MaterialRequest.objects.get(pk=pk, created_by=request.user)
         # Меняем статус, если это черновик
         if req.status == 'draft':
+            if not req.items.exists():
+                messages.error(
+                    request,
+                    'Нельзя отправить пустую заявку. Добавьте хотя бы один материал.'
+                )
+                return redirect('request_detail', pk=req.pk)
             req.status = 'submitted'
             req.save()
             messages.success(request, f'Заявка №{req.id} успешно отправлена в снабжение!')
@@ -192,14 +260,32 @@ class ApprovedRequestsListView(LoginRequiredMixin, UserPassesTestMixin, ListView
 class RejectRequestView(LoginRequiredMixin, UserPassesTestMixin, View):
     def test_func(self):
         user = self.request.user
-        return user.is_superuser or user.groups.filter(name='Supply Specialists').exists()
+        return user.is_superuser or user.groups.filter(
+            name='Supply Specialists'
+        ).exists()
 
     def post(self, request, pk):
         req = get_object_or_404(MaterialRequest, pk=pk)
+
         if req.status in ['submitted', 'need_clarification']:
+            reason = request.POST.get('rejection_reason', '').strip()
+
+            if not reason:
+                messages.error(
+                    request,
+                    'Укажите причину отклонения заявки.'
+                )
+                return redirect('supply_request_detail', pk=req.pk)
+
             req.status = 'rejected'
+            req.rejection_reason = reason
             req.save()
-            messages.info(request, f'Заявка №{req.pk} отклонена.')
+
+            messages.success(
+                request,
+                f'Заявка №{req.pk} отклонена. Причина сохранена.'
+            )
+
         return redirect('supply_requests')
 
 class ProcurementOrderListView(LoginRequiredMixin, UserPassesTestMixin, ListView):

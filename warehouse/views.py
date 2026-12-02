@@ -213,11 +213,22 @@ class StockTransactionCreateView(LoginRequiredMixin, UserPassesTestMixin, FormVi
         user = self.request.user
         return user.is_superuser or user.groups.filter(name='Warehouse Staff').exists()
 
+    def get_form_kwargs(self):
+        kwargs = super().get_form_kwargs()
+        kwargs['user'] = self.request.user
+        return kwargs
+
     def form_valid(self, form):
         # Получаем данные из формы, но пока не сохраняем в базу
         transaction = form.save(commit=False)
         transaction.created_by = self.request.user
+        # Дополнительная серверная проверка склада кладовщика
+        if self.request.user.groups.filter(name='Warehouse Staff').exists():
+            if not self.request.user.warehouse:
+                form.add_error(None, 'К вашему аккаунту не привязан склад.')
+                return self.form_invalid(form)
 
+            transaction.warehouse = self.request.user.warehouse
         source_stock = Stock.objects.filter(
             warehouse=transaction.warehouse,
             material=transaction.material

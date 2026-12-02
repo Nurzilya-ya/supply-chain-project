@@ -24,7 +24,15 @@ RequestItemFormSet = inlineformset_factory(
     widgets={
         'material': forms.Select(attrs={'class': 'form-select'}),
         'quantity': forms.NumberInput(attrs={'class': 'form-control', 'step': '0.001'}),
-    }
+    },
+    error_messages={
+            'quantity': {
+                'required': 'Пожалуйста, укажите количество материала.',
+            },
+            'material': {
+                'required': 'Пожалуйста, выберите материал.',
+            },
+        }
 )
 
 # 1. Форма для шапки заказа

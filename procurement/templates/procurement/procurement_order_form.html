@@ -52,11 +52,37 @@
                         <tbody>
                             {% for item_form in formset %}
                             <tr>
-                                {% for hidden in item_form.hidden_fields %} {{ hidden }} {% endfor %}
-                                <td>{{ item_form.material }}</td>
-                                <td>{{ item_form.quantity }}</td>
-                                <td>{{ item_form.unit_price }}</td>
-                                <td>{{ item_form.request_item }}</td>
+                                {% for hidden in item_form.hidden_fields %}
+                                    {{ hidden }}
+                                {% endfor %}
+
+                                <td>
+                                    {{ item_form.material }}
+                                    {% for error in item_form.material.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ item_form.quantity }}
+                                    {% for error in item_form.quantity.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ item_form.unit_price }}
+                                    {% for error in item_form.unit_price.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
+
+                                <td>
+                                    {{ item_form.request_item }}
+                                    {% for error in item_form.request_item.errors %}
+                                        <div class="text-danger small mt-1">{{ error }}</div>
+                                    {% endfor %}
+                                </td>
                             </tr>
                             {% endfor %}
                         </tbody>
